@@ -1,15 +1,17 @@
 """News-image 20261204 v3 poster renderer.
 
 One front page, 1024x1024: masthead, ticker, 12 genuinely illustrated
-featured panels with numbered map pins, a world-map band, a 16-item list,
+featured panels with numbered map pins, a world-map band, an 8-item list,
 and a dark footer strip that lists excluded topics (never headlines).
 
 Design rules baked in:
 - 300px legibility: headline >= 24px bold, deck 20px bold, stat >= 30px
-  bold, list 20px bold, footer 16px bold. No text touches a border line.
+  bold, list 19px bold, footer 16px bold. No text touches a border line.
 - Every panel's words are measured with textbbox; the audit step fails the
   build on any overflow instead of guessing.
 """
+
+# Edition date: 04 December 2026 — the masthead draws "FRIDAY 4 DECEMBER 2026".
 
 import os
 from PIL import Image, ImageDraw, ImageFont
@@ -426,19 +428,11 @@ FEATURED = [
 
 LIST_ITEMS = [
     ("EUROPE", "Rubio: Russia not serious", "AP"),
-    ("EUROPE", "Le Pen: no Ukraine aid", "Reuters"),
-    ("EUROPE", "Turkey quake: 5.5 in Çorum", "AP"),
     ("MIDEAST", "Gaza force: 500 in 60 days", "AP"),
-    ("MIDEAST", "Trump seeks no Iran deal", "AP"),
-    ("MIDEAST", "UAE quits Sudan Quad", "Reuters"),
     ("ASIA-PACIFIC", "Trump–Xi Florida meet", "Reuters"),
     ("ASIA-PACIFIC", "Nepal flood toll hits 5,366", "AP"),
-    ("ASIA-PACIFIC", "India grows 7.9%", "Reuters"),
-    ("ASIA-PACIFIC", "Women's bills pass", "Reuters"),
-    ("AFRICA", "Drone hits guesthouse", "AFP"),
+    ("AFRICA", "Sudan drone hits guesthouse", "AFP"),
     ("AFRICA", "UN warns of famine", "UN News"),
-    ("NORTH AMERICA", "Big Tech alert", "Reuters"),
-    ("NORTH AMERICA", "Minnesota seat flips", "AP"),
     ("LATIN AMERICA", "Brazil toughens trade", "Reuters"),
     ("LATIN AMERICA", "Argentina poverty 43.4%", "EFE"),
 ]
@@ -563,13 +557,13 @@ def draw_map_band(d, x0, y0, x1, y1):
 # ---------------------------------------------------------------- list + footer
 
 def draw_list(d, x0, y0, x1, y1):
-    col_w = (x1 - x0 - 20) // 3
-    xs = [x0, x0 + col_w + 10, x0 + 2 * (col_w + 10)]
-    lf = font(17, bold=True)
-    rows = [y0 + 4 + i * 17 for i in range(6)]
+    col_w = (x1 - x0 - 10) // 2
+    xs = [x0, x0 + col_w + 10]
+    lf = font(19, bold=True)
+    rows = [y0 + 6 + i * 24 for i in range(4)]
     for i, (region, text, source) in enumerate(LIST_ITEMS):
-        col_i = i // 6
-        row_i = i % 6
+        col_i = i // 4
+        row_i = i % 4
         x = xs[col_i]
         y = rows[row_i]
         col = REGION_COLORS[region]
@@ -676,8 +670,8 @@ def audit(img):
         if tw(st, stat) > maxw - 8:
             problems.append(f"panel {num}: stat overflows: {stat!r}")
     # List items.
-    col_w = (1012 - 12 - 20) // 3
-    lf = font(17, bold=True)
+    col_w = (1012 - 12 - 10) // 2
+    lf = font(19, bold=True)
     for i, (region, text, source) in enumerate(LIST_ITEMS):
         full = f"{text} · {source}"
         if tw(lf, full) > col_w - 16:
